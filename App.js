@@ -1,90 +1,101 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert, Pressable, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Button,
+  StyleSheet,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+} from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-const App = () => {
+// Importa as novas telas
+import RegisterScreen from './src/RegisterScreen';
+import ForgotPasswordScreen from './src/ForgotPasswordScreen';
+
+const Stack = createNativeStackNavigator();
+
+// Componente da tela de Login (a ser usado no App.js)
+const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isEmailValid, setIsEmailValid] = useState(false);
 
-  // Expressão regular para validar o formato do e-mail
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Regex para validação de e-mail
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
 
-  // Usa useEffect para validar o e-mail sempre que o campo muda
-  useEffect(() => {
-    setIsEmailValid(emailRegex.test(email));
-  }, [email]);
-
-  // O botão fica desativado se o e-mail ou a senha estiverem vazios
+  // O botão Salvar só é habilitado se os campos estiverem preenchidos e o email for válido
+  const isEmailValid = validateEmail(email);
   const isButtonDisabled = !isEmailValid || password.length === 0;
 
   const handleLogin = () => {
-    // Requisito 2: Exibir alerta ao clicar em "ENTRAR"
     Alert.alert('Login realizado com sucesso!');
-  };
-
-  const handleRegister = () => {
-    // Requisito 3: Exibir alerta ao clicar em "Registrar-se"
-    Alert.alert('Tela de Registro em breve!');
-  };
-
-  const handleForgotPassword = () => {
-    // Requisito 3: Exibir alerta ao clicar em "Redefinir a Senha"
-    Alert.alert('Tela de Redefinir a Senha em breve!');
   };
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
+      style={styles.container}>
       <View style={styles.card}>
         {/* Imagem do Logótipo */}
         <Image
           source={require('./assets/logo_petvida01.png')}
           style={styles.logo}
         />
-        <Text style={styles.title}>Bem-vindo a PetVida</Text>
-
-        {/* Campo de e-mail */}
+        <Text style={styles.title}>Bem-vindo à PetVida</Text>
         <TextInput
           style={styles.input}
           placeholder="E-mail"
-          keyboardType="email-address" // Requisito 2: Aceitar apenas e-mails
+          placeholderTextColor="#999"
+          keyboardType="email-address"
           value={email}
           onChangeText={setEmail}
-          placeholderTextColor="#999"
         />
-
-        {/* Campo de senha */}
         <TextInput
           style={styles.input}
           placeholder="Senha"
-          secureTextEntry // Requisito 2: Campo de senha protegido
+          placeholderTextColor="#999"
+          secureTextEntry={true}
           value={password}
           onChangeText={setPassword}
-          placeholderTextColor="#999"
         />
-
-        {/* Botão de Login */}
         <Button
           title="ENTRAR"
           onPress={handleLogin}
-          disabled={isButtonDisabled} // Requisito 2: Botão desabilitado
+          disabled={isButtonDisabled}
           color="#3498db"
         />
-
-        {/* Links */}
-        <View style={styles.linksContainer}>
-          <Pressable onPress={handleRegister}>
-            <Text style={styles.link}>Registrar-se</Text>
-          </Pressable>
-          <Text style={styles.linkSeparator}>|</Text>
-          <Pressable onPress={handleForgotPassword}>
-            <Text style={styles.link}>Redefinir a Senha</Text>
-          </Pressable>
-        </View>
+        <Pressable onPress={() => navigation.navigate('Register')}>
+          <Text style={styles.link}>Registrar-se</Text>
+        </Pressable>
+        <Pressable onPress={() => navigation.navigate('ForgotPassword')}>
+          <Text style={styles.link}>Redefinir a Senha</Text>
+        </Pressable>
       </View>
     </KeyboardAvoidingView>
+  );
+};
+
+const App = () => {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Login">
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="Register" component={RegisterScreen} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 };
 
@@ -93,12 +104,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5ff',
+    backgroundColor: '#f5f5f5',
   },
   card: {
     width: '90%',
     maxWidth: 400,
-    backgroundColor: '#aed390ff',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 24,
     shadowColor: '#000',
@@ -110,16 +121,15 @@ const styles = StyleSheet.create({
   logo: {
     width: 120,
     height: 120,
-    marginBottom: 24,
     alignSelf: 'center',
-    borderRadius: 60,
+    marginBottom: 24,
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '700',
     color: '#333',
     textAlign: 'center',
-    marginBottom: 32,
+    marginBottom: 24,
   },
   input: {
     width: '100%',
@@ -131,19 +141,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: '#f9f9f9',
   },
-  linksContainer: {
-    flexDirection: 'row',
-    marginTop: 24,
-    justifyContent: 'center',
-  },
   link: {
     color: '#3498db',
     textDecorationLine: 'underline',
-    fontSize: 14,
-  },
-  linkSeparator: {
-    color: '#ccc',
-    marginHorizontal: 12,
+    textAlign: 'center',
+    marginTop: 16,
   },
 });
 
